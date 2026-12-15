@@ -54,6 +54,8 @@ The built-in panel has a brightness slider and no disconnect switch. ScreenNest 
 
 ### Brightness and persistence
 
+Drag the brightness slider to preview the percentage above the thumb and at the right edge. You can pause or reverse direction while holding the mouse down. Release to apply the final percentage. ScreenNest reads it back before saving it.
+
 - ScreenNest restores saved levels at launch, on wake and when a display reconnects. Some monitors reset their brightness when switching refresh rates. Before previewing a mode, ScreenNest checks that the affected monitor's brightness still matches its saved level. Only then does it recheck that monitor during the preview and after confirmation or rollback. A newer slider change, explicit save or forget takes precedence. Without a saved level, ScreenNest leaves brightness to the display. macOS automatic brightness can still respond to ambient light.
 - To save an adjustment made with the keyboard or monitor buttons, choose **Brightness settings → Remember current brightness**. Use **Forget saved brightness** to stop restoring that screen’s level.
 - **Save to monitor hardware** is off by default. Enabling it allows manual changes and explicit saves to request a DDC Save Current Settings operation. Some monitors also save unrelated settings. Whether values survive a power loss depends on the device.

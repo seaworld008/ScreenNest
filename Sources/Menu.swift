@@ -271,6 +271,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(item)
         guard display.active else { return }
         if let key, snapshot.usable.contains(display.id) {
+            row.onDragBegan = { [weak self] in self?.brightness.beginDrag(display) }
             row.onBrightness = { [weak self] fraction in
                 guard let self, !self.busy else { return }
                 self.brightness.request(display, .set(fraction))
