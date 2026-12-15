@@ -61,11 +61,7 @@ Drag the brightness slider to preview the percentage above the thumb and at the 
 - **Save to monitor hardware** is off by default. Enabling it allows manual changes and explicit saves to request a DDC Save Current Settings operation. Some monitors also save unrelated settings. Whether values survive a power loss depends on the device.
 - Quitting leaves hardware brightness in place. Disconnects and confirmed mode changes apply to the current login session. Restore the desired screens and modes before quitting if you want the original layout back.
 
-### Moving from Unplug
-
-ScreenNest uses its own application identifier, `com.seaworld008.ScreenNest`. It does not automatically read or modify the old preferences. **Settings → Import brightness from Unplug…** lets you explicitly copy missing brightness values from an earlier compatible build. The original 1.0.0 release had no saved brightness records.
-
-Import leaves existing ScreenNest values, hardware-save permissions, login items and display routing untouched. Imported values take effect at the next launch, wake or reconnection. When identical monitors have no distinct serial numbers, preferences can follow the port. Check the screen numbers after swapping cables.
+When identical monitors have no distinct serial numbers, preferences can follow the port. Check the screen numbers after swapping cables.
 
 ## Compatibility
 
@@ -77,7 +73,7 @@ Resolution choices come from the desktop modes macOS exposes, including availabl
 
 | Command | What it checks |
 | --- | --- |
-| `./test.sh` | Simulated display changes, routing, brightness persistence, preference import and mode rollback. Uses in-memory preferences and fake devices. |
+| `./test.sh` | Simulated display changes, routing, brightness persistence, slider tracking and mode rollback. Uses in-memory preferences and fake devices. |
 | `./scripts/check-bundle.sh` | Built app metadata, executable slices, deployment targets, localizations, icon, license and signature. Does not launch the app. |
 | `./scripts/package-local.sh` | Packages the current ad hoc build, runs offline tests from its source ZIP, rebuilds the app and verifies the ZIP and read-only DMG. Requires Python 3.9+ and the standard macOS disk image tools. |
 | `./test.sh --probe` | Optional live checks that read connected screens, hardware brightness and available modes. Menu interactions use simulated brightness devices. |

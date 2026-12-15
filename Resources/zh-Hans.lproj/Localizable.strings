@@ -1,4 +1,4 @@
-"About" = "关于屏栖 · ScreenNest";
+"About" = "关于";
 "Adjust to remember brightness" = "调节后自动记住亮度";
 "Brightness change not confirmed" = "未能确认亮度更改";
 "Brightness settings" = "亮度设置";
@@ -23,7 +23,7 @@
 "Launch at login" = "登录时启动";
 "No external displays" = "未连接外接显示器";
 "Open Displays Settings…" = "打开系统显示器设置…";
-"Quit" = "退出屏栖 · ScreenNest";
+"Quit" = "退出";
 "Reading brightness…" = "正在读取亮度…";
 "Refresh rate" = "刷新率";
 "Remember current brightness" = "记住当前亮度";
@@ -46,10 +46,4 @@
 "Based on Unplug by Sezer Iltekin" = "基于 Sezer Iltekin 的 Unplug 开发";
 "Redistributable under GPLv3. No warranty." = "可按 GPLv3 再分发，不提供担保。";
 "Notices" = "归属声明";
-"Import brightness from Unplug…" = "从 Unplug 导入亮度…";
-"Import saved brightness from Unplug?" = "从 Unplug 导入已保存的亮度？";
-"Only missing brightness levels are copied. Existing settings stay unchanged. Levels apply on the next launch, wake or reconnection." = "只补充缺失的亮度记录，不覆盖现有值，也不修改旧应用设置。下次启动、唤醒或重新连接时生效。";
-"Import" = "导入";
-"No new brightness levels found" = "没有找到可新增的亮度记录";
-"Imported brightness levels: %d" = "已导入 %d 条亮度记录";
 "Dismiss" = "隐藏";

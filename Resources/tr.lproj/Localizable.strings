@@ -1,4 +1,4 @@
-"About" = "屏栖 · ScreenNest Hakkında";
+"About" = "Hakkında";
 "Adjust to remember brightness" = "Parlaklığı hatırlamak için ayarlayın";
 "Brightness change not confirmed" = "Parlaklık değişikliği doğrulanamadı";
 "Brightness settings" = "Parlaklık ayarları";
@@ -23,7 +23,7 @@
 "Launch at login" = "Oturum açıldığında başlat";
 "No external displays" = "Harici monitör yok";
 "Open Displays Settings…" = "Ekran ayarlarını aç…";
-"Quit" = "屏栖 · ScreenNest Uygulamasından Çık";
+"Quit" = "Çıkış";
 "Reading brightness…" = "Parlaklık okunuyor…";
 "Refresh rate" = "Yenileme hızı";
 "Remember current brightness" = "Geçerli parlaklığı hatırla";
@@ -46,10 +46,4 @@
 "Based on Unplug by Sezer Iltekin" = "Sezer Iltekin’in Unplug uygulamasından geliştirilmiştir";
 "Redistributable under GPLv3. No warranty." = "GPLv3 kapsamında dağıtılabilir. Garanti verilmez.";
 "Notices" = "Bildirimler";
-"Import brightness from Unplug…" = "Unplug’dan parlaklığı içe aktar…";
-"Import saved brightness from Unplug?" = "Unplug’da kayıtlı parlaklık değerleri içe aktarılsın mı?";
-"Only missing brightness levels are copied. Existing settings stay unchanged. Levels apply on the next launch, wake or reconnection." = "Yalnızca eksik parlaklık değerleri kopyalanır. Mevcut ayarlar korunur. Değerler bir sonraki açılışta, uyanışta veya yeniden bağlantıda uygulanır.";
-"Import" = "İçe aktar";
-"No new brightness levels found" = "Yeni parlaklık değeri bulunamadı";
-"Imported brightness levels: %d" = "İçe aktarılan parlaklık değeri sayısı: %d";
 "Dismiss" = "Gizle";

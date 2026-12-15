@@ -125,21 +125,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         NSApp.orderFrontStandardAboutPanel(options: [.applicationName: ScreenNest.name, .credits: credits])
     }
 
-    private func offerImport() {
-        let alert = NSAlert()
-        alert.messageText = L("Import saved brightness from Unplug?")
-        alert.informativeText = L("Only missing brightness levels are copied. Existing settings stay unchanged. Levels apply on the next launch, wake or reconnection.")
-        alert.addButton(withTitle: L("Cancel"))
-        alert.addButton(withTitle: L("Import"))
-        NSApp.activate(ignoringOtherApps: true)
-        guard alert.runModal() == .alertSecondButtonReturn else { return }
-        let values = UserDefaults.standard.persistentDomain(forName: ScreenNest.legacyDomain) ?? [:]
-        let count = brightness.store.importBrightness(from: values)
-        let result = NSAlert()
-        result.messageText = count == 0 ? L("No new brightness levels found") : String(format: L("Imported brightness levels: %d"), count)
-        result.runModal()
-    }
-
     private var safetyCheck: DispatchWorkItem?
     private var retries = 0
 
@@ -206,9 +191,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         menu.addItem(.separator())
         let settings = menu.group(L("Settings"))
-        settings.addItem(ActionItem(L("Import brightness from Unplug…"), enabled: !busy) { [weak self] in
-            self?.offerImport()
-        })
         settings.addItem(ActionItem(L("Open Displays Settings…")) {
             if let url = URL(string: "x-apple.systempreferences:com.apple.Displays-Settings.extension") {
                 NSWorkspace.shared.open(url)
