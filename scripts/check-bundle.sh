@@ -32,6 +32,13 @@ for locale in en tr zh-Hans; do
     strings="$locale.lproj/Localizable.strings"
     plutil -lint "$resources/$strings"
     cmp "Resources/$strings" "$resources/$strings"
+    case "$locale" in
+        en)      about_label="About"; quit_label="Quit" ;;
+        tr)      about_label="Hakkında"; quit_label="Çıkış" ;;
+        zh-Hans) about_label="关于"; quit_label="退出" ;;
+    esac
+    [[ "$(plutil -extract About raw "$resources/$strings")" == "$about_label" ]]
+    [[ "$(plutil -extract Quit raw "$resources/$strings")" == "$quit_label" ]]
 done
 cmp Resources/AppIcon.icns "$resources/AppIcon.icns"
 cmp LICENSE "$resources/LICENSE"

@@ -1,4 +1,4 @@
-"About" = "About 屏栖 · ScreenNest";
+"About" = "About";
 "Adjust to remember brightness" = "Adjust to remember brightness";
 "Brightness change not confirmed" = "Brightness change not confirmed";
 "Brightness settings" = "Brightness settings";
@@ -23,7 +23,7 @@
 "Launch at login" = "Launch at login";
 "No external displays" = "No external displays";
 "Open Displays Settings…" = "Open Displays Settings…";
-"Quit" = "Quit 屏栖 · ScreenNest";
+"Quit" = "Quit";
 "Reading brightness…" = "Reading brightness…";
 "Refresh rate" = "Refresh rate";
 "Remember current brightness" = "Remember current brightness";
@@ -46,10 +46,4 @@
 "Based on Unplug by Sezer Iltekin" = "Based on Unplug by Sezer Iltekin";
 "Redistributable under GPLv3. No warranty." = "Redistributable under GPLv3. No warranty.";
 "Notices" = "Notices";
-"Import brightness from Unplug…" = "Import brightness from Unplug…";
-"Import saved brightness from Unplug?" = "Import saved brightness from Unplug?";
-"Only missing brightness levels are copied. Existing settings stay unchanged. Levels apply on the next launch, wake or reconnection." = "Only missing brightness levels are copied. Existing settings stay unchanged. Levels apply on the next launch, wake or reconnection.";
-"Import" = "Import";
-"No new brightness levels found" = "No new brightness levels found";
-"Imported brightness levels: %d" = "Imported brightness levels: %d";
 "Dismiss" = "Dismiss";

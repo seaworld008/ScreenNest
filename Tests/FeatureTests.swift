@@ -1,33 +1,14 @@
 import AppKit
 
-func testBrandAndImport() {
+func testProductIdentity() {
     check("independent product", ScreenNest.name == "屏栖 · ScreenNest" &&
-          ScreenNest.identifier == "com.seaworld008.ScreenNest" && ScreenNest.identifier != ScreenNest.legacyDomain)
+          ScreenNest.identifier == "com.seaworld008.ScreenNest")
     let memory = MemoryPreferences()
     let store = BrightnessStore(defaults: memory)
-    let left = "25001-9985-serial-ABC", right = "25001-9985-port-IOService:/arm/dispext1@0"
-    let legacy: [String: Any] = [
-        "brightness.v1.builtin": 0.4, "brightness.v1." + left: 0.68, "brightness.v1." + right: 0.7,
-        "brightness.v1.42-2-uuid-demo": 0.33, "brightness.v1.12-5-id-11": 0.29,
-        "saveMonitor.v1." + left: true, "builtinDisplayID": 42, "recentDisplayIDs": [42],
-        "displayNames": ["42": "Old"], "brightness.v1.1-1-serial-a": true,
-        "brightness.v1.1-1-serial-b": 0, "brightness.v1.1-1-serial-c": 1.1,
-        "brightness.v1.1-1-serial-d": Double.nan, "brightness.v1.1-1-serial-e": "0.7",
-        "brightness.v1.1-1-location-f": 0.6, "brightness.v1.": 0.5, "brightness.v2.builtin": 0.9
-    ]
-    check("independent settings start empty", store.value(for: left) == nil && !store.savesHardware(left))
-    store.remember(0.5, for: right)
-    check("only missing validated brightness values are imported", store.importBrightness(from: legacy) == 4)
-    check("built-in and external values imported", store.value(for: "builtin") == 0.4 && store.value(for: left) == 0.68)
-    check("no override", store.value(for: right) == 0.5)
-    check("hardware consent is never imported", !store.savesHardware(left))
-    check("no old routing data", ["displayNames", "recentDisplayIDs", "builtinDisplayID"].allSatisfy {
-        memory.object(forKey: $0) == nil
-    })
-    check("import is idempotent", store.importBrightness(from: legacy) == 0)
-    check("absent old domain is a no-op", store.importBrightness(from: [:]) == 0)
-    store.forget(left)
-    check("no fallback to old preferences", store.value(for: left) == nil)
+    let key = "25001-9985-serial-ABC"
+    check("new preferences start empty", store.value(for: key) == nil && !store.savesHardware(key))
+    memory.set(0.46, forKey: "brightness.v1." + key)
+    check("existing ScreenNest brightness is retained", store.value(for: key) == 0.46)
 }
 
 func testMenuPlacement() {
@@ -427,6 +408,11 @@ func testMenu(_ live: DisplaySnapshot) {
             levels.store.value(for: views[0].display.identity!.key) == nil
     })
     app.menuNeedsUpdate(menu)
+    let settings = menu.item(withTitle: L("Settings"))?.submenu
+    check("settings only offers display settings and launch at login",
+          settings?.items.map(\.title) == [L("Open Displays Settings…"), L("Launch at login")])
+    check("compact menu footer", menu.items.suffix(3).map(\.title) == [L("Settings"), L("About"), L("Quit")])
+    check("quit shortcut retained", menu.items.last?.keyEquivalent == "q")
     check("native menu includes all live external displays", rows().filter { !$0.display.builtin }.count == live.external.count)
     for screen in live.external where screen.active {
         if let choices = DisplayModeManager.choices(screen) {

@@ -8,7 +8,7 @@ Run the following commands from the repository root. They do not open the app or
 
 ```sh
 ./test.sh
-SIGN_IDENTITY=- ./build.sh 1.0.1
+SIGN_IDENTITY=- ./build.sh 1.0.2
 ./scripts/check-bundle.sh
 ./scripts/package-local.sh
 (cd build/local && shasum -a 256 -c SHA256SUMS)
@@ -43,7 +43,7 @@ Keep the candidate local until the owner has reviewed it and both passes below h
 | Multiple monitors | Identify, switch each independently, then restore all without changing another device by mistake |
 | Hardware brightness | Verify writes by reading back each device, remember and forget, reconnect, restart, wake, and check independent values |
 | Display modes | Resolution, HiDPI when available, refresh rate, Keep, manual revert and 15-second automatic rollback |
-| Preferences | Import missing legacy levels without overwriting existing values. Verify login behavior and optional monitor saves only within explicitly authorized test settings |
+| Preferences | Check that existing ScreenNest brightness values survive an update. Verify login behavior and optional monitor saves only within explicitly authorized test settings |
 | Recovery | Record initial and final layout, modes, brightness, settings, app paths and cleanup |
 
 Record blocked or untested checks separately. They do not count as passes. Keep the current security policy intact. Resolve distribution failures before public release. Once acceptance and publication are authorized, push the topic branch to the independent repository, open a PR, verify checks, merge into `main` and build release artifacts from the verified merge commit. Recheck that the reviewed sources match what is being shipped.
