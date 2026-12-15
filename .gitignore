@@ -1,0 +1,3 @@
+build/
+packaging/screennest.rb
+.release.env

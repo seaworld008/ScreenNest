@@ -1,0 +1,18 @@
+cask "screennest" do
+  version "__VERSION__"
+  sha256 "__SHA256__"
+
+  url "https://github.com/seaworld008/ScreenNest/releases/download/v#{version}/ScreenNest-#{version}.zip"
+  name "屏栖 · ScreenNest"
+  desc "Menu bar controls for external displays, brightness, and display modes"
+  homepage "https://github.com/seaworld008/ScreenNest"
+
+  depends_on macos: ">= :ventura"
+
+  app "屏栖 · ScreenNest.app"
+
+  uninstall quit:       "com.seaworld008.ScreenNest",
+            login_item: "屏栖 · ScreenNest"
+
+  zap trash: "~/Library/Preferences/com.seaworld008.ScreenNest.plist"
+end

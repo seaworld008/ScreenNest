@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="157" height="22" role="img" aria-label="Build arm64 + x86_64">
+  <title>Build arm64 + x86_64</title>
+  <clipPath id="shape"><rect width="100%" height="22" rx="5"/></clipPath>
+  <g clip-path="url(#shape)">
+    <rect width="100%" height="22" fill="#233848"/>
+    <rect x="43" width="114" height="22" fill="#056d69"/>
+  </g>
+  <g font-family="Verdana,Arial,sans-serif" font-size="11" text-anchor="middle" fill="white">
+    <text x="21.5" y="15">Build</text><text x="100.0" y="15">arm64 + x86_64</text>
+  </g>
+</svg>
