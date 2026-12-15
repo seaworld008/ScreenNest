@@ -3,6 +3,7 @@
 "Brightness change not confirmed" = "Parlaklık değişikliği doğrulanamadı";
 "Brightness settings" = "Parlaklık ayarları";
 "Brightness" = "Parlaklık";
+"Release to apply" = "Uygulamak için bırakın";
 "Built-in display" = "Dahili ekran";
 "Cancel" = "Vazgeç";
 "Cannot identify this display safely" = "Monitör güvenle tanımlanamıyor";

@@ -8,7 +8,7 @@ Run the following commands from the repository root. They do not open the app or
 
 ```sh
 ./test.sh
-SIGN_IDENTITY=- ./build.sh 1.0.0
+SIGN_IDENTITY=- ./build.sh 1.0.1
 ./scripts/check-bundle.sh
 ./scripts/package-local.sh
 (cd build/local && shasum -a 256 -c SHA256SUMS)
@@ -23,7 +23,7 @@ The local packaging script uses Python 3.9+ (standard library), ditto and hdiuti
 - `ScreenNest-<version>-macos-universal-local.dmg` contains the application and a link to Applications. The script mounts the image read-only in a private temporary directory, compares the app with the input and detaches the image.
 - `ScreenNest-<version>-macos-universal-local.zip` contains just the app. The system extractor must preserve the executable and signatures.
 - `ScreenNest-<version>-source.zip` includes the source, resources, tests, build and packaging scripts, license and notices from the working tree. Review the allowlist in `scripts/archive.py` when adding build inputs.
-- `SHA256SUMS` and a checks log identify the exact artifacts and record local policy decisions. A completed local packaging run does **not** mean Gatekeeper accepted the binaries.
+- `SHA256SUMS` covers the DMG, app ZIP and corresponding source ZIP. The checks log stays local. A completed local packaging run does **not** mean Gatekeeper accepted the binaries.
 
 The script rebuilds from the extracted source on this host and compares both ZIPs byte for byte. File ordering, ZIP timestamps and permission bits are normalized. Reproducibility across SDKs, compiler versions and signing identities is not assumed. Disk images contain filesystem metadata that can vary per run. Verify their contents and use the checksum for each individual image.
 

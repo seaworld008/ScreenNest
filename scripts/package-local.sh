@@ -114,7 +114,7 @@ assessment() {
 ) | python3 -c 'import sys; sys.stdout.write(sys.stdin.read().replace(sys.argv[1] + "/", ""))' "$work" | tee "$checks"
 (
     cd "$files"
-    shasum -a 256 "$base.dmg" "$base.zip" "$PRODUCT-$version-source.zip" "$base-checks.txt" > SHA256SUMS
+    shasum -a 256 "$base.dmg" "$base.zip" "$PRODUCT-$version-source.zip" > SHA256SUMS
     shasum -a 256 -c SHA256SUMS
 )
 mkdir -p "$out"

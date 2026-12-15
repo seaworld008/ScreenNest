@@ -53,14 +53,44 @@ final class ToggleSwitch: NSControl {
 
 func L(_ key: String) -> String { NSLocalizedString(key, comment: "") }
 
+/// NSSlider runs its native mouse tracking loop inside mouseDown. Keep
+/// continuous actions local until that loop finishes, even during a pause.
+final class BrightnessSlider: NSSlider {
+    private(set) var trackingBrightness = false
+    var trackingBegan: (() -> Void)?
+    var trackingEnded: ((Bool) -> Void)?
+
+    override func mouseDown(with event: NSEvent) {
+        trackBrightness { super.mouseDown(with: event) }
+    }
+
+    func trackBrightness(_ track: () -> Void) {
+        guard isEnabled, !trackingBrightness else { return }
+        let host = window
+        let initial = doubleValue
+        trackingBrightness = true
+        trackingBegan?()
+        track()
+        trackingBrightness = false
+        let commit = isEnabled && window === host
+        if !commit { doubleValue = initial }
+        trackingEnded?(commit)
+    }
+
+    var percent: Int { min(100, max(1, Int(doubleValue.rounded()))) }
+}
+
 final class DisplayRowView: NSView {
     let display: Display
     let toggle = ToggleSwitch()
-    let slider = NSSlider(value: 0, minValue: 0, maxValue: 100, target: nil, action: nil)
-    private let level = NSTextField(labelWithString: "—")
-    private let note = NSTextField(labelWithString: "")
+    let slider = BrightnessSlider(value: 0, minValue: 0, maxValue: 100, target: nil, action: nil)
+    let level = NSTextField(labelWithString: "—")
+    let preview = NSTextField(labelWithString: "")
+    private let detail = NSTextField(labelWithString: "")
+    let note = NSTextField(labelWithString: "")
     var onChange: ((DisplayRowView) -> Void)?
     var onBrightness: ((Double) -> Void)?
+    var onDragBegan: (() -> Void)?
     weak var brightnessMenu: NSMenu?
     var locked = false
     override var isFlipped: Bool { true }
@@ -78,7 +108,7 @@ final class DisplayRowView: NSView {
         label.font = .systemFont(ofSize: 13, weight: .semibold)
         label.frame = NSRect(x: 44, y: 5, width: display.builtin ? 250 : 202, height: 18)
         label.lineBreakMode = .byTruncatingTail
-        let detail = NSTextField(labelWithString: summary ?? "")
+        detail.stringValue = summary ?? ""
         detail.frame = NSRect(x: 44, y: 23, width: 210, height: 16)
         detail.font = .systemFont(ofSize: 11)
         detail.textColor = .secondaryLabelColor
@@ -101,7 +131,28 @@ final class DisplayRowView: NSView {
         slider.frame = NSRect(x: 42, y: 46, width: 205, height: 24)
         slider.target = self
         slider.action = #selector(sliderChanged)
-        slider.isContinuous = false
+        slider.isContinuous = true
+        var previousNote = ""
+        slider.trackingBegan = { [weak self] in
+            guard let self else { return }
+            self.onDragBegan?()
+            previousNote = self.note.stringValue
+            self.note.stringValue = L("Release to apply")
+            self.note.toolTip = nil
+            self.detail.stringValue = ""
+            self.showPreview()
+        }
+        slider.trackingEnded = { [weak self] commit in
+            guard let self else { return }
+            self.preview.isHidden = true
+            self.detail.stringValue = summary ?? ""
+            if commit { self.commitBrightness() }
+            else {
+                self.note.stringValue = previousNote
+                self.note.toolTip = previousNote
+                self.level.stringValue = "\(self.slider.percent)%"
+            }
+        }
         slider.isEnabled = false
         slider.setAccessibilityLabel("\(title) \(L("Brightness"))")
         level.frame = NSRect(x: 248, y: 50, width: 48, height: 18)
@@ -111,12 +162,22 @@ final class DisplayRowView: NSView {
         note.font = .systemFont(ofSize: 11)
         note.textColor = .secondaryLabelColor
         note.lineBreakMode = .byTruncatingTail
-        for control in [sun, slider, level, note] { addSubview(control) }
+        preview.frame = NSRect(x: 0, y: 23, width: 46, height: 19)
+        preview.font = .monospacedDigitSystemFont(ofSize: 12, weight: .semibold)
+        preview.alignment = .center
+        preview.textColor = .white
+        preview.wantsLayer = true
+        preview.layer?.backgroundColor = NSColor(srgbRed: 0.02, green: 0.36, blue: 0.38, alpha: 1).cgColor
+        preview.layer?.cornerRadius = 9
+        preview.layer?.masksToBounds = true
+        preview.isHidden = true
+        for control in [sun, slider, level, note, preview] { addSubview(control) }
     }
 
     required init?(coder: NSCoder) { fatalError() }
 
     func render(_ result: BrightnessResult?, saved: Double?) {
+        guard !slider.trackingBrightness else { return }
         slider.isEnabled = !locked && (result?.value != nil || result == .unconfirmed)
         if let value = result?.value {
             slider.doubleValue = value * 100
@@ -136,8 +197,28 @@ final class DisplayRowView: NSView {
 
     @objc private func switchChanged() { onChange?(self) }
     @objc private func sliderChanged() {
-        // Do not accidentally black out the only usable screen.
-        let percent = max(1, slider.integerValue)
+        if slider.trackingBrightness { showPreview() }
+        else { commitBrightness() } // Keyboard and accessibility actions.
+    }
+
+    private func showPreview() {
+        let cell = slider.cell as? NSSliderCell
+        let knob = cell?.knobRect(flipped: slider.isFlipped) ?? .zero
+        let x = knob.isEmpty ? slider.frame.midX : convert(knob, from: slider).midX
+        let left = min(slider.frame.maxX - preview.frame.width,
+                       max(slider.frame.minX, x - preview.frame.width / 2))
+        // Implicit layer animations would make the bubble trail the pointer.
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        preview.frame.origin.x = left.rounded()
+        preview.stringValue = "\(slider.percent)%"
+        level.stringValue = preview.stringValue
+        preview.isHidden = false
+        CATransaction.commit()
+    }
+
+    private func commitBrightness() {
+        let percent = slider.percent
         slider.integerValue = percent
         level.stringValue = "\(percent)%"
         note.stringValue = L("Checking display…")

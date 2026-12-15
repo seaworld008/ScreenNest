@@ -309,6 +309,17 @@ func testBrightness() {
     displayLevels.store.setHardwareSave(false, for: key)
     let beforeReconnect = prepare()!
     displayLevels.disconnected(a.id)
+    let dragDevice = FakeBrightness(0.51)
+    let dragging = BrightnessManager(defaults: MemoryPreferences(), recheckDelay: 0.18) { _ in dragDevice }
+    dragging.store.remember(0.51, for: key)
+    dragging.reconcile([a])
+    check("brightness ready before drag", waitUntil { dragging.readings[key]?.value == 0.51 })
+    dragging.beginDrag(a)
+    dragDevice.value = 0.46
+    RunLoop.main.run(until: Date().addingTimeInterval(0.35))
+    check("no scheduled restore during slow drag", dragDevice.writes == 0 && dragDevice.value == 0.46)
+    dragging.request(a, .set(0.53))
+    check("single confirmed write on release", waitUntil { dragging.store.value(for: key) == 0.53 } && dragDevice.writes == 1)
     monitor.value = 0.47
     displayLevels.restore(beforeReconnect)
     check("removed route invalidates preview", monitor.value == 0.47)
@@ -353,6 +364,38 @@ func testModes() {
     }, confirm: { fatalError("an unverified mode should not reach confirmation") })
     check("unverified mode rolled back without confirmation", silent.run(from: current, to: other) == .reverted)
     check("temporary preview and session rollback only", scopes == [CGConfigureOption(rawValue: 0), .forSession])
+}
+
+func testBrightnessDrag() {
+    let row = DisplayRowView(display: lcd, number: nil, summary: "Built-in")
+    let slider = row.slider
+    row.render(.available(0.48, canSave: false), saved: 0.48)
+    var committed: [Double] = []
+    row.onBrightness = { committed.append($0) }
+    check("native slider delivers intermediate positions", slider.isContinuous)
+    slider.trackBrightness {
+        check("drag replaces previous saved value with a prompt", row.note.stringValue == L("Release to apply"))
+        for (raw, text) in [(0.0,"1%"), (37.2,"37%"), (55.9,"56%"), (100.0,"100%"), (49.6,"50%")] {
+            slider.doubleValue = raw
+            _ = slider.sendAction(slider.action, to: slider.target)
+            check("visible bubble plus right readout at \(text)", !row.preview.isHidden &&
+                  row.preview.stringValue == text && row.level.stringValue == text)
+            check("preview stays above track and within row", row.bounds.contains(row.preview.frame) &&
+                  row.preview.frame.maxY <= slider.frame.minY)
+            check("drag does not write brightness", committed.isEmpty)
+        }
+        row.render(.available(0.48, canSave: false), saved: 0.48)
+        check("late hardware read cannot move the thumb", slider.doubleValue == 49.6 && row.level.stringValue == "50%")
+    }
+    check("release applies the last preview exactly once", committed == [0.50] &&
+          slider.doubleValue == 50 && row.preview.isHidden && row.level.stringValue == "50%")
+    slider.doubleValue = 51.8
+    _ = slider.sendAction(slider.action, to: slider.target)
+    check("non-pointer change applies immediately", committed == [0.50, 0.52] && row.preview.isHidden)
+    row.render(.available(0.52, canSave: false), saved: 0.52)
+    slider.trackBrightness { slider.doubleValue = 69; _ = slider.sendAction(slider.action, to: slider.target); slider.isEnabled = false }
+    check("disabled during drag skips the write", committed.count == 2 && row.preview.isHidden &&
+          slider.doubleValue == 52 && row.level.stringValue == "52%")
 }
 
 func testMenu(_ live: DisplaySnapshot) {

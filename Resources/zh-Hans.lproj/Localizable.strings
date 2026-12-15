@@ -3,6 +3,7 @@
 "Brightness change not confirmed" = "未能确认亮度更改";
 "Brightness settings" = "亮度设置";
 "Brightness" = "亮度";
+"Release to apply" = "松开以应用";
 "Built-in display" = "内置显示器";
 "Cancel" = "取消";
 "Cannot identify this display safely" = "无法确定对应的物理显示器";

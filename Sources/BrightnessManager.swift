@@ -192,6 +192,13 @@ final class BrightnessManager {
         store.forget(key)
     }
 
+    func beginDrag(_ screen: Display) {
+        guard let identity = screen.identity, connected[identity.key]?.id == screen.id,
+              connected[identity.key]?.identity == identity else { return }
+        // A scheduled automatic restore must not run while the user is aiming.
+        if !userRequests.contains(identity.key) { cancel(identity.key) }
+    }
+
     func request(_ screen: Display, _ action: BrightnessAction, automatic: Bool = false) {
         guard let identity = screen.identity, let current = connected[identity.key],
               current.id == screen.id, current.identity == identity else { return }
