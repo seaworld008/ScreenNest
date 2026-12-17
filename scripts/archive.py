@@ -13,14 +13,21 @@ def source_files():
     # Include new, uncommitted sources. Never collect the checkout recursively:
     # it can contain signing configuration, build products and local evidence.
     paths = [Path(name) for name in (
-        "LICENSE", "NOTICE", "README.md", "CLAUDE.md", "RELEASING.md", ".gitignore",
+        "LICENSE", "NOTICE", "README.md", "README.en.md",
+        "ROADMAP.md", "ROADMAP.en.md", "CLAUDE.md", "RELEASING.md", ".gitignore",
         "build.sh", "release.sh", "test.sh", "packaging/product.zsh",
-        "packaging/screennest.rb.template", "docs/index.html", "docs/LICENSE.txt",
+        "packaging/screennest.rb.template",
+        "docs/.nojekyll", "docs/index.html", "docs/site.css", "docs/site.js", "docs/LICENSE.txt",
+        "docs/assets/dawn.webp", "docs/assets/dusk.webp",
         "Resources/AppIcon.icns", "Resources/AppIcon.png",
     )]
+    for locale in ("zh-Hans", "en"):
+        for shot in ("displays", "brightness", "refresh"):
+            paths.append(Path(f"docs/assets/readme/{shot}-{locale}.jpg"))
     for pattern in (
         "Sources/*.swift", "Tests/*.swift", "Resources/*.lproj/Localizable.strings",
-        "docs/assets/*.png", "docs/assets/*.svg", "scripts/*.swift", "scripts/*.sh", "scripts/*.py",
+        "docs/assets/*.png", "docs/assets/*.svg",
+        "scripts/*.swift", "scripts/*.sh", "scripts/*.py",
     ):
         paths.extend(Path(".").glob(pattern))
     return paths

@@ -8,7 +8,7 @@ Run the following commands from the repository root. They do not open the app or
 
 ```sh
 ./test.sh
-SIGN_IDENTITY=- ./build.sh 1.0.2
+SIGN_IDENTITY=- ./build.sh 1.0.3
 ./scripts/check-bundle.sh
 ./scripts/package-local.sh
 (cd build/local && shasum -a 256 -c SHA256SUMS)
@@ -59,3 +59,9 @@ The script signs and verifies the universal app, submits an archive to Apple, st
 The intended independent repository is `seaworld008/ScreenNest`. Verify ownership, the destination remote and exact revision before any publication. Do not publish ScreenNest artifacts to the upstream project. The release script does not create a repository, tag, GitHub release or tap.
 
 The generated `packaging/screennest.rb` is a draft cask. Its URL assumes a future release tagged `v<version>` with the matching archive name. Confirm that the actual URL works and the downloaded hash matches before distributing the cask. Do not advertise downloads, a Homebrew install command or notarization until independently verified.
+
+## Website and roadmap
+
+GitHub Pages serves the static `docs/` directory from `main` at [seaworld008.github.io/ScreenNest](https://seaworld008.github.io/ScreenNest/). Use `?lang=en` for English. The browser demo only changes the illustration. The [English](ROADMAP.en.md) and [Chinese](ROADMAP.md) roadmaps describe proposals.
+
+Before a version change, check the default version in `build.sh`, the local build example above and the versioned release URLs in `docs/index.html`. Use the actual asset names and update the signing notice for that build. Include new site assets in the source archive allowlist. Verify both languages, the switch, the brightness preview and the public download URLs. Compare the extracted source archive against the tagged tree. Keep the local checks report out of the public assets.
