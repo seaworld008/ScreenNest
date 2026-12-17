@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 source packaging/product.zsh
-VERSION="${1:-1.0.2}"
+VERSION="${1:-1.0.3}"
 if [[ ! "$VERSION" =~ '^[0-9]+[.][0-9]+[.][0-9]+$' ]]; then
     echo "Expected a numeric version such as 1.0.0" >&2
     exit 2

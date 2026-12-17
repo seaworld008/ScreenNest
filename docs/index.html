@@ -1,426 +1,188 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-Hans">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>屏栖 · ScreenNest | Display controls for macOS</title>
-  <meta name="description" content="Disconnect and restore external displays from the Mac menu bar. Set per-display brightness and preview macOS display modes.">
+  <title>屏栖 · ScreenNest — Mac 菜单栏显示器控制</title>
+  <meta name="description" content="从 Mac 菜单栏单独断开和恢复外接屏，记住每块屏幕的硬件亮度，预览分辨率和刷新率。免费开源，支持 Apple 芯片和 Intel。">
+  <meta name="theme-color" content="#070e15">
   <meta property="og:title" content="屏栖 · ScreenNest">
-  <meta property="og:description" content="Independent external display controls for macOS. Built with Swift and AppKit.">
-  <meta name="twitter:card" content="summary">
-  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <meta property="og:description" content="在 Mac 菜单栏管理多块屏幕。试试双屏互动演示，查看实际菜单和下载选项。">
+  <meta property="og:image" content="https://seaworld008.github.io/ScreenNest/assets/icon.png">
+  <link rel="canonical" href="https://seaworld008.github.io/ScreenNest/">
+  <link rel="alternate" hreflang="en" href="https://seaworld008.github.io/ScreenNest/?lang=en">
+  <link rel="icon" href="assets/favicon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
-  <style>
-    :root {
-      --bg: #f6f8fb;
-      --surface: #ffffff;
-      --surface-2: #eef2f7;
-      --text: #10141a;
-      --muted: #5b6573;
-      --line: #dfe4ec;
-      --accent: #057677;
-      --accent-strong: #064861;
-      --accent-soft: #e0f4ef;
-      --green: #30c75b;
-      --switch-off: #c9ced6;
-      --menu: rgba(246, 247, 249, 0.92);
-      --menu-line: rgba(0, 0, 0, 0.08);
-      --monitor-frame: #1d2230;
-      --screen-on-a: #2fcab8;
-      --screen-on-b: #064861;
-      --shadow: 0 20px 50px -20px rgba(16, 30, 60, 0.28);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
-        --bg: #0d1117;
-        --surface: #151b24;
-        --surface-2: #1b2330;
-        --text: #e9eef5;
-        --muted: #9aa5b4;
-        --line: #263041;
-        --accent: #4f9dff;
-        --accent-strong: #79b4ff;
-        --accent-soft: #15253d;
-        --switch-off: #4a5260;
-        --menu: rgba(38, 42, 50, 0.92);
-        --menu-line: rgba(255, 255, 255, 0.08);
-        --monitor-frame: #0a0d12;
-        --shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.7);
-      }
-    }
-    :root[data-theme="dark"] {
-      --bg: #0d1117;
-      --surface: #151b24;
-      --surface-2: #1b2330;
-      --text: #e9eef5;
-      --muted: #9aa5b4;
-      --line: #263041;
-      --accent: #4f9dff;
-      --accent-strong: #79b4ff;
-      --accent-soft: #15253d;
-      --switch-off: #4a5260;
-      --menu: rgba(38, 42, 50, 0.92);
-      --menu-line: rgba(255, 255, 255, 0.08);
-      --monitor-frame: #0a0d12;
-      --shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.7);
-    }
-
-    * { box-sizing: border-box; }
-    html { -webkit-text-size-adjust: 100%; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font: 16px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    code, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
-
-    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
-
-    /* Header */
-    header.top {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 18px 0;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; color: var(--text); }
-    .brand img { width: 28px; height: 28px; }
-    .brand:hover { text-decoration: none; }
-    nav.links { display: flex; gap: 22px; font-size: 15px; }
-    nav.links a { color: var(--muted); }
-    nav.links a:hover { color: var(--text); text-decoration: none; }
-
-    /* Hero */
-    .hero {
-      display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center;
-      padding: 56px 0 72px;
-    }
-    .hero > * { min-width: 0; }
-    .hero-icon { width: 96px; height: 96px; margin-bottom: 18px; filter: drop-shadow(0 10px 18px rgba(5, 118, 119, 0.35)); }
-    h1 {
-      font-size: clamp(36px, 5.2vw, 56px); line-height: 1.04; letter-spacing: -0.035em;
-      margin: 0 0 18px; font-weight: 750;
-    }
-    h1 .soft { color: var(--muted); font-weight: 650; white-space: nowrap; }
-    .lede { font-size: 19px; color: var(--muted); margin: 0 0 30px; max-width: 34ch; }
-    .cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-    .btn {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 12px 20px; border-radius: 12px; font-weight: 600; font-size: 15px;
-      background: var(--accent); color: #fff; border: 0; cursor: pointer;
-      box-shadow: 0 8px 20px -10px rgba(5, 118, 119, 0.8);
-    }
-    .btn:hover { background: var(--accent-strong); text-decoration: none; }
-    .btn svg { width: 18px; height: 18px; }
-    .command {
-      display: inline-flex; align-items: center; gap: 10px;
-      padding: 8px 8px 8px 16px; border-radius: 12px;
-      background: var(--surface); border: 1px solid var(--line);
-      font-size: 14px; max-width: 100%;
-    }
-    .command code { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .command .prompt { color: var(--muted); user-select: none; }
-    .copy {
-      flex: none; border: 0; background: var(--surface-2); color: var(--text);
-      border-radius: 8px; padding: 6px 10px; font: 600 13px/1 inherit; cursor: pointer;
-    }
-    .copy:hover { background: var(--accent-soft); color: var(--accent); }
-    .meta { margin-top: 16px; font-size: 14px; color: var(--muted); }
-
-    /* Demo */
-    .demo {
-      position: relative; background: var(--surface); border: 1px solid var(--line);
-      border-radius: 22px; padding: 22px; box-shadow: var(--shadow);
-    }
-    .menubar {
-      display: flex; justify-content: flex-end; align-items: center; gap: 14px;
-      height: 28px; padding: 0 12px; margin: -6px -6px 0; border-radius: 10px;
-      background: var(--surface-2); font-size: 13px; color: var(--muted);
-    }
-    .menubar .item { display: flex; align-items: center; }
-    .menubar .item.active { background: var(--menu-line); border-radius: 5px; padding: 2px 6px; color: var(--text); }
-    .menubar svg { width: 18px; height: 14px; }
-    .menu {
-      position: relative; margin: 8px 0 0 auto; width: 250px;
-      background: var(--menu); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-      border: 1px solid var(--menu-line); border-radius: 10px; padding: 6px 0;
-      box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.25);
-      font-size: 13px;
-    }
-    .menu .header { padding: 3px 14px; color: var(--muted); font-weight: 600; font-size: 12px; }
-    .menu .row { display: flex; align-items: center; gap: 8px; padding: 6px 14px; }
-    .menu .row svg { width: 18px; height: 14px; color: var(--muted); flex: none; }
-    .menu .row span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .menu .sep { height: 1px; background: var(--menu-line); margin: 6px 0; }
-    .menu .plain { padding: 3px 14px; }
-
-    .switch {
-      position: relative; flex: none; width: 38px; height: 22px; border-radius: 11px;
-      background: var(--switch-off); border: 0; padding: 0; cursor: pointer;
-      transition: background .18s ease;
-    }
-    .switch::after {
-      content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px;
-      border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .3);
-      transition: transform .18s ease;
-    }
-    .switch[aria-checked="true"] { background: var(--green); }
-    .switch[aria-checked="true"]::after { transform: translateX(16px); }
-    .switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-    .desk { flex-wrap: nowrap; max-width: 100%; display: flex; justify-content: center; align-items: flex-end; gap: 10px; margin-top: 22px; }
-    .monitor { display: flex; flex-direction: column; align-items: center; }
-    .monitor .screen {
-      position: relative; border: 7px solid var(--monitor-frame); border-radius: 10px;
-      background: linear-gradient(160deg, var(--screen-on-a), var(--screen-on-b));
-      display: grid; place-items: center; overflow: hidden;
-      transition: background .25s ease;
-    }
-    .monitor .screen::before {
-      content: ""; position: absolute; inset: 0;
-      background: radial-gradient(120% 80% at 20% 10%, rgba(255,255,255,.35), transparent 60%);
-      transition: opacity .25s ease;
-    }
-    .monitor .no-signal {
-      position: relative; font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
-      color: #8a93a3; opacity: 0; transition: opacity .25s ease;
-    }
-    .monitor.off .screen { background: #05070a; }
-    .monitor.off .screen::before { opacity: 0; }
-    .monitor.off .no-signal { opacity: 1; }
-    .monitor .neck { width: 16px; height: 18px; background: var(--monitor-frame); }
-    .monitor .base { width: 64px; height: 7px; border-radius: 4px; background: var(--monitor-frame); }
-    .m-big .screen { width: 150px; height: 94px; }
-    .m-small .screen { width: 108px; height: 70px; }
-    .laptop .screen { width: 98px; height: 62px; border-radius: 8px 8px 0 0; border-width: 6px; }
-    .laptop .deck { width: 122px; height: 8px; border-radius: 0 0 8px 8px; background: var(--monitor-frame); }
-    .demo-hint { text-align: center; color: var(--muted); font-size: 13px; margin: 14px 0 0; }
-
-    /* Sections */
-    section { padding: 64px 0; border-top: 1px solid var(--line); }
-    h2 { font-size: 32px; letter-spacing: -0.02em; margin: 0 0 10px; line-height: 1.2; }
-    .section-lede { color: var(--muted); margin: 0 0 36px; max-width: 60ch; font-size: 17px; }
-
-    .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .feature {
-      background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px;
-    }
-    .feature .ico {
-      width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
-      background: var(--accent-soft); color: var(--accent); margin-bottom: 14px;
-    }
-    .feature .ico svg { width: 20px; height: 20px; }
-    .feature h3 { margin: 0 0 6px; font-size: 17px; }
-    .feature p { margin: 0; color: var(--muted); font-size: 15px; }
-
-    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: step; }
-    .step { position: relative; padding: 22px 22px 22px 64px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
-    .step::before {
-      counter-increment: step; content: counter(step);
-      position: absolute; left: 20px; top: 20px; width: 30px; height: 30px; border-radius: 50%;
-      background: var(--accent); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 14px;
-    }
-    .step h3 { margin: 0 0 4px; font-size: 16px; }
-    .step p { margin: 0; color: var(--muted); font-size: 15px; }
-    .step code { font-size: 13px; background: var(--surface-2); padding: 2px 6px; border-radius: 6px; }
-
-    .faq { display: grid; gap: 10px; max-width: 760px; }
-    details { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 0 20px; }
-    summary { cursor: pointer; padding: 16px 0; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
-    summary::-webkit-details-marker { display: none; }
-    summary::after { content: "+"; color: var(--muted); font-weight: 400; font-size: 20px; line-height: 1; }
-    details[open] summary::after { content: "−"; }
-    details p { margin: 0 0 16px; color: var(--muted); }
-    details code { font-size: 13px; background: var(--surface-2); padding: 2px 6px; border-radius: 6px; }
-
-    footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--muted); font-size: 14px; }
-    footer .wrap { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
-    footer a { color: var(--muted); }
-
-    @media (max-width: 860px) {
-      .hero { grid-template-columns: 1fr; gap: 40px; padding-top: 32px; }
-      .features, .steps { grid-template-columns: 1fr; }
-      nav.links .hide-sm { display: none; }
-    }
-    @media (max-width: 560px) {
-      .m-big .screen { width: 132px; height: 82px; }
-      .m-small .screen { width: 100px; height: 66px; }
-      .laptop { display: none; }
-      .menu { width: 100%; }
-      .command { width: 100%; }
-      nav.links { gap: 12px; }
-      header.top { flex-wrap: wrap; gap: 14px; }
-      h1 .soft { white-space: normal; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      * { transition: none !important; }
-    }
-  </style>
+  <link rel="stylesheet" href="site.css">
+  <script src="site.js" defer></script>
 </head>
 <body>
-  <div class="wrap">
-    <header class="top">
-      <a class="brand" href="./"><img src="assets/icon.png" alt="">屏栖 · ScreenNest</a>
-      <nav class="links">
-        <a href="#features">Features</a>
-        <a class="hide-sm" href="#faq">FAQ</a>
-        <a href="#build">Build</a>
-      </nav>
-    </header>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="out" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+    <symbol id="apple" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M17.3 12.7c0-2.9 2.4-4.4 2.5-4.5-1.4-2.1-3.6-2.4-4.4-2.4-1.8-.2-3.5 1.1-4.4 1.1-.9 0-2.3-1.1-3.8-1C5.2 6 3.3 7 2.3 8.8c-2.2 3.8-.6 9.4 1.6 12.4 1 1.4 2.2 2.9 3.7 2.8 1.4 0 2-1 3.9-1s2.4 1 4 1c1.6-.1 2.6-1.5 3.6-3a12 12 0 0 0 1.7-3.5 5.3 5.3 0 0 1-3.5-4.8ZM14.5 4A5.3 5.3 0 0 0 15.8 0a5.8 5.8 0 0 0-3.7 1.9 5 5 0 0 0-1.3 3.8A4.6 4.6 0 0 0 14.5 4Z"/></symbol>
+    <symbol id="git" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .8a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.2.8-.5v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.3 1 .1-.7.4-1.2.7-1.5-2.5-.3-5.2-1.2-5.2-5.7 0-1.2.5-2.2 1.2-3.1-.1-.3-.5-1.4.1-3 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.7.1 3a4.5 4.5 0 0 1 1.2 3.1c0 4.5-2.7 5.4-5.3 5.7.4.3.8 1 .8 2.1v3c0 .3.2.6.8.5A11.5 11.5 0 0 0 12 .8Z"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 12h18"/></symbol>
+    <symbol id="monitor" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8m-4-3v3"/></symbol>
+    <symbol id="laptop" viewBox="0 0 24 24"><path d="M3 18V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v12M1 19h22"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.6 1.6M18.4 18.4 20 20M4 20l1.6-1.6M18.4 5.6 20 4"/></symbol>
+    <symbol id="restore" viewBox="0 0 24 24"><path d="M3 5v6h6m-6 0a9 9 0 1 1 1 6"/></symbol>
+    <symbol id="mouse" viewBox="0 0 24 24"><path d="m4 3 17 7-7.4 3.4L10 21zM14 14l6 6"/></symbol>
+    <symbol id="download-icon" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="speed" viewBox="0 0 24 24"><path d="M4 19a10 10 0 1 1 16 0M12 14l5-6m-9 5H6m12 0h1"/><circle cx="12" cy="14" r="1.6"/></symbol>
+  </svg>
 
-    <main>
-      <div class="hero">
-        <div>
-          <img class="hero-icon" src="assets/icon.png" alt="" width="96" height="96">
-          <h1>Choose which<br><span class="soft">screens stay on.</span></h1>
-          <p class="lede">Disconnect a monitor from your Mac desktop without reaching for its cable. Bring it back with the same menu bar switch.</p>
-          <div class="cta">
-            <a class="btn" href="#build">Build from source</a>
-            <div class="command">
-              <code><span class="prompt">$ </span>./build.sh</code>
-              <button class="copy" type="button" data-copy="./build.sh">Copy</button>
-            </div>
-          </div>
-          <p class="meta">macOS 13+ · Apple Silicon and Intel build targets · GPLv3</p>
-        </div>
-
-        <div class="demo" aria-label="Simulated ScreenNest display switches">
-          <div class="menubar" aria-hidden="true">
-            <span>Wi‑Fi</span>
-            <span class="item active">
-              <svg viewBox="0 0 36 28" fill="none" stroke="currentColor" stroke-width="3"><rect x="2" y="2" width="22" height="15" rx="3"/><path d="M13 17v5M8 23h10"/><rect x="18" y="9" width="16" height="11" rx="2.5" fill="var(--surface-2)"/><path d="M26 20v3.5M22.5 24h7"/></svg>
-            </span>
-            <span>Mon 9:41</span>
-          </div>
-          <div class="menu">
-            <div class="header">屏栖 · ScreenNest</div>
-            <div class="row">
-              <svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="2"><rect x="1.5" y="1.5" width="21" height="13" rx="2"/><path d="M12 14.5v3M8 18.5h8"/></svg>
-              <span>27″ 4K Monitor</span>
-              <button class="switch" type="button" role="switch" aria-checked="true" data-monitor="big" aria-label="27 inch 4K Monitor"></button>
-            </div>
-            <div class="row">
-              <svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="2"><rect x="1.5" y="1.5" width="21" height="13" rx="2"/><path d="M12 14.5v3M8 18.5h8"/></svg>
-              <span>Portable Display</span>
-              <button class="switch" type="button" role="switch" aria-checked="true" data-monitor="small" aria-label="Portable Display"></button>
-            </div>
-            <div class="sep"></div>
-            <div class="plain">About</div>
-            <div class="plain">Quit</div>
-          </div>
-
-          <div class="desk" aria-hidden="true">
-            <div class="monitor laptop">
-              <div class="screen"></div>
-              <div class="deck"></div>
-            </div>
-            <div class="monitor m-big" id="monitor-big">
-              <div class="screen"><span class="no-signal">No signal</span></div>
-              <div class="neck"></div><div class="base"></div>
-            </div>
-            <div class="monitor m-small" id="monitor-small">
-              <div class="screen"><span class="no-signal">No signal</span></div>
-              <div class="neck"></div><div class="base"></div>
-            </div>
-          </div>
-          <p class="demo-hint">Try the switches. This demo only changes the illustration.</p>
-        </div>
-      </div>
-
-      <section id="features">
-        <h2>One control for each display</h2>
-        <p class="section-lede">ScreenNest reads the current state from macOS and checks it again after each switch.</p>
-        <div class="features">
-          <div class="feature">
-            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0V7zM12 16v5"/></svg></div>
-            <h3>Separate switches</h3>
-            <p>Identify connected displays by number. Disconnect one external screen or restore several in sequence.</p>
-          </div>
-          <div class="feature">
-            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></div>
-            <h3>Keep a screen available</h3>
-            <p>The built-in display has no off switch. ScreenNest checks for another usable screen before disconnecting an external display.</p>
-          </div>
-          <div class="feature">
-            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></div>
-            <h3>Remember brightness</h3>
-            <p>Save a separate brightness level for each supported display. ScreenNest reapplies it on launch, wake and reconnection.</p>
-          </div>
-          <div class="feature">
-            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M3 8h18"/></svg></div>
-            <h3>Preview a mode</h3>
-            <p>Try a resolution or refresh rate offered by macOS. Without confirmation, ScreenNest attempts to restore the previous mode after 15 seconds.</p>
-          </div>
-          <div class="feature">
-            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></div>
-            <h3>Use hardware controls</h3>
-            <p>External brightness requires a compatible display and connection. Some docks block DDC/CI commands.</p>
-          </div>
-          <div class="feature">
-            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg></div>
-            <h3>Choose when to start</h3>
-            <p>Launch at login is optional. The menu follows your Mac’s language with English, Simplified Chinese and Turkish translations.</p>
-          </div>
-        </div>
-      </section>
-
-      <section id="build">
-        <h2>Build on your Mac</h2>
-        <p class="section-lede">Start in the source directory with a Swift toolchain and macOS SDK from Xcode or its Command Line Tools.</p>
-        <div class="steps">
-          <div class="step"><h3>Run the checks</h3><p><code>./test.sh</code> simulates display changes with in-memory settings.</p></div>
-          <div class="step"><h3>Build the app</h3><p>Run <code>./build.sh</code> and then <code>./scripts/check-bundle.sh</code>. The default build uses an ad hoc signature.</p></div>
-          <div class="step"><h3>Open ScreenNest</h3><p>Quit other display controllers. Open <code>屏栖 · ScreenNest.app</code> in the <code>build</code> folder and click its menu bar icon.</p></div>
-        </div>
-      </section>
-
-      <section id="faq">
-        <h2>Questions</h2>
-        <div class="faq">
-          <details>
-            <summary>What does the display switch do?</summary>
-            <p>It asks macOS to remove that display from the desktop for this login session. A monitor’s standby behavior depends on the hardware. Quitting the app does not automatically undo a disconnect.</p>
-          </details>
-          <details>
-            <summary>Why is brightness unavailable?</summary>
-            <p>The display must expose a supported hardware control and be identifiable. Check the monitor’s DDC/CI setting, cable and adapter. Private macOS interfaces can change between releases.</p>
-          </details>
-          <details>
-            <summary>How can I stop automatic restoration?</summary>
-            <p>Use Brightness settings → Forget saved brightness on each screen. To keep the app from starting automatically, turn off Settings → Launch at login.</p>
-          </details>
-        </div>
-      </section>
-    </main>
+  <a href="#main" class="skip" data-en="Skip to content">跳到正文</a>
+<header class="wrap">
+  <a href="./" class="brand" data-local><img src="assets/icon.png" width="40" height="40" alt="">屏栖 <span>ScreenNest</span></a>
+  <nav>
+    <a href="#features" data-en="Features">功能</a>
+    <a href="#download" data-en="Download">下载</a>
+    <a href="#faq" data-en="FAQ">常见问题</a>
+    <a href="#roadmap" data-en="Roadmap">更新计划</a>
+  </nav>
+  <div class="tools">
+    <a id="language" href="https://github.com/seaworld008/ScreenNest/blob/main/README.en.md" hreflang="en"><svg aria-hidden="true"><use href="#globe"/></svg><span>English</span></a>
+    <a class="git" href="https://github.com/seaworld008/ScreenNest" aria-label="GitHub"><svg aria-hidden="true"><use href="#git"/></svg></a>
   </div>
-  <footer>
-    <div class="wrap">
-      <span>屏栖 · ScreenNest © 2026 seaworld008 · GPL-3.0-only</span>
-      <span>Based on <a href="https://github.com/iltekin/unplug">Unplug</a> © 2026 Sezer Iltekin · <a href="LICENSE.txt">License</a></span>
+  </header>
+  <main id="main">
+    <div class="sky">
+      <div class="wrap hero">
+        <div class="intro">
+          <a class="release" href="https://github.com/seaworld008/ScreenNest/releases/latest"><i></i>v1.0.3 <span data-en="Release notes">查看更新</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <h1><span data-en="Switch screens.">开关外接屏，</span><br><em data-en="Skip the cables.">不用拔线。</em></h1>
+          <p data-en="Disconnect and restore individual displays from your Mac menu bar. Save brightness per screen and try a new resolution or refresh rate.">在 Mac 菜单栏单独断开或恢复外接屏，记住每块屏幕的亮度，随时切换分辨率和刷新率。</p>
+          <div class="actions">
+            <a class="primary btn" href="#download"><svg aria-hidden="true"><use href="#apple"/></svg><span data-en="Get for Mac">下载 Mac 版</span></a>
+            <a class="btn secondary" href="https://github.com/seaworld008/ScreenNest"><svg aria-hidden="true"><use href="#git"/></svg><span data-en="Source code">查看源码</span><svg class="small" aria-hidden="true"><use href="#out"/></svg></a>
+          </div>
+          <div class="meta"><span data-en="Free & open source">免费开源</span> <b>·</b> macOS 13+ <b>·</b> Apple Silicon &amp; Intel</div>
+        </div>
+        <section class="demo" aria-labelledby="caption">
+          <div class="stage">
+            <div class="desk" aria-hidden="true">
+              <div class="orbit"></div><div class="orbit"></div>
+              <div class="stand"></div>
+              <div class="panel external">
+                <div class="screen">
+                  <div class="wall"></div>
+                  <div class="bar"><svg><use href="#apple"/></svg><div><svg><use href="#monitor"/></svg><svg viewBox="0 0 20 20"><path d="M2 7q8-7 16 0M5 10q5-5 10 0m-7 3q2-2 4 0M10 16h.1"/></svg>9:41</div></div>
+                  <span class="off" data-en="Disconnected">已断开</span>
+                </div>
+              </div>
+              <div class="panel internal"><div class="screen"><div class="wall"></div></div></div>
+            </div>
+            <div class="controls" hidden>
+              <div class="demo-head"><span><svg aria-hidden="true"><use href="#monitor"/></svg><b data-en="Displays">显示器</b></span><button type="button" id="reset" aria-label="重置演示" data-label="Reset demo" title="重置演示"><svg aria-hidden="true"><use href="#restore"/></svg></button></div>
+              <div class="device">
+                <div class="device-title"><svg aria-hidden="true"><use href="#laptop"/></svg>MacBook Pro</div>
+                <div class="slider">
+                  <svg aria-hidden="true"><use href="#sun"/></svg>
+                  <div class="track"><input id="mac" aria-label="内屏亮度演示" data-label="Built-in brightness demo" type="range" min="0" max="100" value="68"><span aria-hidden="true"></span></div>
+                  <output for="mac">68%</output>
+                </div>
+              </div>
+              <div class="device">
+                <div class="device-title"><svg aria-hidden="true"><use href="#monitor"/></svg>Studio Display
+                  <button type="button" role="switch" aria-checked="true" aria-label="外接屏演示" data-label="External display demo" id="toggle"></button>
+                </div>
+                <div class="slider">
+                  <svg aria-hidden="true"><use href="#sun"/></svg>
+                  <div class="track"><input id="studio" aria-label="外屏亮度演示" data-label="External brightness demo" type="range" min="0" max="100" value="85"><span aria-hidden="true"></span></div>
+                  <output for="studio">85%</output>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p id="caption"><svg aria-hidden="true"><use href="#mouse"/></svg><span data-en="Demo · Try the switch and sliders">互动演示 · 试试开关和亮度滑块</span></p>
+          <noscript>请启用 JavaScript 体验互动演示。<a href="https://github.com/seaworld008/ScreenNest/blob/main/README.en.md">English guide</a></noscript>
+        </section>
+      </div>
     </div>
-  </footer>
+    <div class="wrap">
+      <section class="section features" id="features">
+        <div class="feature-copy">
+          <h2 data-en="One menu for every screen.">一个菜单，管好每块屏幕。</h2>
+          <div class="topics">
+            <details open name="feature">
+              <summary><svg aria-hidden="true"><use href="#monitor"/></svg><span data-en="Switch displays independently">外屏独立开关</span></summary>
+              <p data-en="Take a monitor off the desktop and bring it back with the same switch. Identify similar displays by number. The built-in screen has no off switch, and ScreenNest checks that another usable screen remains.">暂时不用的外屏，可以从桌面移除，再用同一个开关恢复。多台同型号外屏可按编号识别。内屏没有关闭开关，断开前还会检查是否留有可用屏幕。</p>
+            </details>
+            <details name="feature">
+              <summary><svg aria-hidden="true"><use href="#sun"/></svg><span data-en="Brightness that remembers">每块屏幕，分别记忆亮度</span></summary>
+              <p data-en="See the percentage as you drag. Release to set hardware brightness. On supported displays, ScreenNest remembers the verified level and restores it on launch, wake and reconnection.">拖动时实时预览百分比，松手才调整硬件亮度。支持的屏幕在成功读回后分别记忆，启动、唤醒和重新连接时自动恢复。</p>
+            </details>
+            <details name="feature">
+              <summary><svg aria-hidden="true"><use href="#speed"/></svg><span data-en="Preview resolution and refresh rate">预览分辨率与刷新率</span></summary>
+              <p data-en="Choose a mode macOS offers, including HiDPI where available. Keep it within 15 seconds or ScreenNest will try to restore your previous mode. You can also revert immediately.">只列出 macOS 提供的模式，包括可用的 HiDPI 选项。切换后可立即还原，若 15 秒内没有确认保留，屏栖会尝试恢复原模式。</p>
+            </details>
+          </div>
+        </div>
+        <figure>
+          <a id="preview" href="assets/readme/displays-zh-Hans.jpg"><img id="screenshot" src="assets/readme/displays-zh-Hans.jpg" alt="屏栖菜单，内屏和两台外接屏分别列出" width="808" height="1196" loading="lazy"><svg aria-hidden="true"><use href="#out"/></svg></a>
+          <figcaption data-en="App screenshot · Sample displays · Click to enlarge">应用截图 · 示例设备 · 点击放大</figcaption>
+        </figure>
+      </section>
+      <section id="download" class="section split">
+        <div>
+          <h2 data-en="Get ScreenNest">下载屏栖</h2>
+          <p data-en="macOS 13 or later · Apple Silicon and Intel">macOS 13 及以上 · Apple 芯片和 Intel</p>
+          <p data-en="Open the DMG or extract the app ZIP, then drag ScreenNest to Applications. Look for the display icon in the menu bar.">打开 DMG 或解压应用 ZIP，把屏栖拖到「应用程序」。启动后，在菜单栏找到显示器图标。</p>
+        </div>
+        <div>
+          <div class="notice">
+            <strong data-en="Before you download">下载前请注意</strong>
+            <p data-en="The app is ad hoc signed and has no Apple notarization. Local Gatekeeper checks rejected the app and the unsigned DMG. macOS may block launch. Keep security protections enabled.">应用仅有临时签名，未经 Apple 公证。应用和未签名的 DMG 均未通过本地 Gatekeeper 评估，macOS 可能阻止打开。请保留系统安全保护。</p>
+          </div>
+          <div class="actions">
+            <a class="btn primary" href="https://github.com/seaworld008/ScreenNest/releases/download/v1.0.3/ScreenNest-1.0.3-macos-universal-local.dmg"><svg aria-hidden="true"><use href="#download-icon"/></svg>DMG · 1.0.3</a>
+            <a class="btn secondary" href="https://github.com/seaworld008/ScreenNest/releases/download/v1.0.3/ScreenNest-1.0.3-macos-universal-local.zip"><svg aria-hidden="true"><use href="#download-icon"/></svg><span data-en="App ZIP">应用 ZIP</span></a>
+          </div>
+          <div class="links">
+            <a href="https://github.com/seaworld008/ScreenNest/releases/tag/v1.0.3" data-en="All files and SHA-256">完整文件与校验值</a>
+            <a href="https://github.com/seaworld008/ScreenNest#从源码构建" data-href="https://github.com/seaworld008/ScreenNest/blob/main/README.en.md#build-from-source" data-en="Build from source">从源码构建</a>
+          </div>
+        </div>
+      </section>
 
-  <script>
-    document.querySelectorAll('.switch').forEach(function (sw) {
-      sw.addEventListener('click', function () {
-        var on = sw.getAttribute('aria-checked') !== 'true';
-        sw.setAttribute('aria-checked', String(on));
-        document.getElementById('monitor-' + sw.dataset.monitor).classList.toggle('off', !on);
-      });
-    });
-    document.querySelectorAll('.copy').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var done = function () {
-          btn.textContent = 'Copied';
-          setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
-        };
-        if (navigator.clipboard) {
-          navigator.clipboard.writeText(btn.dataset.copy).then(done, function () {});
-        }
-      });
-    });
-  </script>
+      <section id="faq" class="section split">
+        <div>
+          <h2 data-en="Common questions">常见问题</h2>
+          <a class="more" href="https://github.com/seaworld008/ScreenNest/issues"><span data-en="Ask on GitHub">在 GitHub 反馈问题</span><svg aria-hidden="true"><use href="#out"/></svg></a>
+        </div>
+        <div>
+          <details>
+            <summary data-en="Does switching off a display cut its power?">关闭外屏后，会直接切断电源吗？</summary>
+            <p data-en="No. macOS stops using it as part of your desktop. Standby depends on the monitor. Quitting ScreenNest does not undo a disconnection. Turn the screen back on first if you need it.">不会。屏栖通过软件让 macOS 把这块屏幕移出桌面。是否待机取决于显示器固件。退出屏栖不会自动撤销断开操作，需要时请先重新打开外屏。</p>
+          </details>
+          <details>
+            <summary data-en="How do I reconnect if the menu icon disappears?">关屏后菜单栏图标不见了，怎么恢复？</summary>
+            <p data-en="Look for the floating ScreenNest button at the top right of the remaining desktop. If neither entry is visible, open the running app again in Finder and confirm restoration of all external displays.">先找剩余桌面右上角的 ScreenNest 浮动按钮。如果两个入口都看不到，在访达里再次打开正在运行的屏栖，确认「恢复全部外接显示器」。</p>
+          </details>
+          <details>
+            <summary data-en="Why is a brightness slider unavailable?">为什么某块屏幕不能调亮度？</summary>
+            <p data-en="External displays need native brightness support or a working DDC/CI connection. Check the monitor settings, cable and dock. If ScreenNest cannot identify a control channel reliably, it may disable the slider.">外屏需要支持系统原生亮度控制或 DDC/CI。请检查显示器设置、线缆和扩展坞。屏栖无法可靠匹配控制通道时，可能禁用亮度滑块。</p>
+          </details>
+          <details>
+            <summary data-en="Can ScreenNest connect an iPad or Android tablet?">可以用屏栖把 iPad 或安卓平板变成副屏吗？</summary>
+            <p data-en="ScreenNest does not start tablet sessions today. Compatible iPads can already use Sidecar through macOS. Tablet support in ScreenNest is on the roadmap.">当前版本还不能发起平板连接。兼容的 iPad 可以先通过 macOS 自带的随航使用。屏栖中的平板连接功能仍在规划中。</p>
+          </details>
+        </div>
+      </section>
+      <section id="roadmap" class="section">
+        <div>
+          <span class="label" data-en="Planned · Not yet available">未来计划 · 尚未上线</span>
+          <h2 data-en="A second life for your tablet.">让平板也成为扩展屏。</h2>
+          <p data-en="First, explore iPad Sidecar and display layouts. Then evaluate local network and USB connections for Android tablets.">先探索 iPad 随航与多屏布局记忆，再验证安卓平板的局域网和 USB 有线连接。</p>
+          <a class="more" href="https://github.com/seaworld008/ScreenNest/blob/main/ROADMAP.md" data-href="https://github.com/seaworld008/ScreenNest/blob/main/ROADMAP.en.md"><span data-en="Read the roadmap">查看完整更新计划</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap">
+    <div>© 2026 seaworld008 · <a href="LICENSE.txt">GPL-3.0-only</a></div>
+    <div><span data-en="Based on">源自</span> <a href="https://github.com/iltekin/unplug">Unplug</a> <span data-en="by Sezer Iltekin">（Sezer Iltekin）</span> · <a href="https://github.com/seaworld008/ScreenNest/blob/main/NOTICE" data-en="Notices">版权声明</a></div>
+  </footer>
 </body>
 </html>

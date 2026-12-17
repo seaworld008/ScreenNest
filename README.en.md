@@ -17,6 +17,8 @@
 </p>
 
 <p align="center">
+  <a href="https://seaworld008.github.io/ScreenNest/?lang=en">Website and demo</a> ·
+  <a href="ROADMAP.en.md">Roadmap</a> ·
   <a href="https://github.com/seaworld008/ScreenNest/releases/latest"><strong>Download the latest release</strong></a> ·
   <a href="#build-from-source">Build from source</a> ·
   <a href="https://github.com/seaworld008/ScreenNest/issues">Report an issue</a>
